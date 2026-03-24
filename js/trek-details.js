@@ -632,6 +632,7 @@ const trekDetails = {
             }
         },
         route: "Pokhara - Forest Camp - Australian Base Camp - Mardi Himal Summit - Pokhara",
+        gpxFile: "routes/route.gpx",
         itinerary: [
             "Day 1: Drive Pokhara to Forest Camp (1,800m), trek to Forest Camp",
             "Day 2: Forest Camp to Australian Base Camp (2,500m)",

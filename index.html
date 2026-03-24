@@ -106,15 +106,12 @@
                     <form id="travel-form" class="space-y-6">
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div>
-                                <label for="mood" class="block text-sm font-medium text-gray-700 mb-1">Your Mood</label>
+                                <label for="mood" class="block text-sm font-medium text-gray-700 mb-1">Your Firness Level</label>
                                 <select id="mood" name="mood" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
-                                    <option value="" disabled selected>Select your mood</option>
-                                    <option value="relaxed">Relaxed & Peaceful</option>
-                                    <option value="adventurous">Adventurous & Excited</option>
-                                    <option value="cultural">Cultural & Curious</option>
-                                    <option value="romantic">Romantic & Intimate</option>
-                                    <option value="spiritual">Spiritual & Mindful</option>
-                                    <option value="social">Social & Festive</option>
+                                    <option value="" disabled selected>Select Fitness Level</option>
+                                    <option value="relaxed">Easy / Beginner</option>
+                                    <option value="adventurous">Moderate / Intermediate</option>
+                                    <option value="cultural">Strenuous / Advanced</option>
                                 </select>
                             </div>
                             <div>
@@ -174,45 +171,7 @@
                                 </select>
                             </div>
                         </div>
-                        <div>
-                            <label for="interests" class="block text-sm font-medium text-gray-700 mb-1">Interests (Select all that apply)</label>
-                            <div class="grid grid-cols-2 md:grid-cols-3 gap-2">
-                                <div class="flex items-center">
-                                    <input type="checkbox" id="nature" name="interests" value="nature" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
-                                    <label for="nature" class="ml-2 text-sm text-gray-700">Nature & Mountains</label>
-                                </div>
-                                <div class="flex items-center">
-                                    <input type="checkbox" id="culture" name="interests" value="culture" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
-                                    <label for="culture" class="ml-2 text-sm text-gray-700">Culture & Heritage</label>
-                                </div>
-                                <div class="flex items-center">
-                                    <input type="checkbox" id="food" name="interests" value="food" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
-                                    <label for="food" class="ml-2 text-sm text-gray-700">Food & Cuisine</label>
-                                </div>
-                                <div class="flex items-center">
-                                    <input type="checkbox" id="adventure" name="interests" value="adventure" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
-                                    <label for="adventure" class="ml-2 text-sm text-gray-700">Trekking & Adventure</label>
-                                </div>
-                                <div class="flex items-center">
-                                    <input type="checkbox" id="wildlife" name="interests" value="wildlife" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
-                                    <label for="wildlife" class="ml-2 text-sm text-gray-700">Wildlife & Safari</label>
-                                </div>
-                                <div class="flex items-center">
-                                    <input type="checkbox" id="spirituality" name="interests" value="spirituality" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
-                                    <label for="spirituality" class="ml-2 text-sm text-gray-700">Spirituality & Meditation</label>
-                                </div>
-                                <div class="flex items-center">
-                                    <input type="checkbox" id="history" name="interests" value="history" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
-                                    <label for="history" class="ml-2 text-sm text-gray-700">History & Architecture</label>
-                                </div>
-                                <div class="flex items-center">
-                                    <input type="checkbox" id="off-the-beaten-path" name="interests" value="off-the-beaten-path" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
-                                    <label for="off-the-beaten-path" class="ml-2 text-sm text-gray-700">Off-the-beaten-path</label>
-                                </div>
-                                <div class="flex items-center">
-                                    <input type="checkbox" id="views" name="interests" value="views" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
-                                    <label for="views" class="ml-2 text-sm text-gray-700">Scenic Views</label>
-                                </div>
+                        
                             </div>
                         </div>
                         <div class="pt-4">
@@ -278,7 +237,7 @@
                             <i class="fas fa-star"></i>
                         </div>
                     </div>
-                    <p class="text-gray-600 mb-4">"My husband and I were looking for a romantic getaway in Nepal. The recommendation for Nagarkot was spot on - the Himalayan sunrise views and peaceful ambiance were exactly what we needed."</p>
+                    <p class="text-gray-600 mb-4">"Amazing experience! The trekking routes were well-planned and the guides were friendly.."</p>
                     <div class="flex items-center">
                         <div class="mr-4">
                             <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
@@ -301,7 +260,7 @@
                             <i class="fas fa-star-half-alt"></i>
                         </div>
                     </div>
-                    <p class="text-gray-600 mb-4">"I needed a budget-friendly cultural experience in Nepal. NepalMood suggested a trip to Bhaktapur and Patan. It was affordable, authentic, and exactly what I needed to experience Nepali heritage."</p>
+                    <p class="text-gray-600 mb-4">"The website helped me choose the perfect trek for my fitness level and time."</p>
                     <div class="flex items-center">
                         <div class="mr-4">
                             <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
@@ -377,7 +336,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
                 <div>
-                    <h3 class="text-xl font-bold mb-4">NepalMood</h3>
+                    <h3 class="text-xl font-bold mb-4">Yatra</h3>
                     <p class="text-gray-400">Redefining Nepal travel with personalized recommendations based on your mood, time, and preferences.</p>
                 </div>
                 <div>
@@ -409,7 +368,7 @@
                 </div>
             </div>
             <div class="border-t border-gray-700 mt-8 pt-8 text-center">
-                <p class="text-gray-400">&copy; 2025 NepalMood. All rights reserved.</p>
+                <p class="text-gray-400">&copy; 2026 Yatra. All rights reserved.</p>
             </div>
         </div>
     </footer>

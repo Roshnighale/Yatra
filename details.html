@@ -169,6 +169,7 @@
                 </div>
                 <div class="map-container-wrapper p-4">
                     <div id="trek-map"></div>
+                    <p id="gpx-route-link" class="text-sm text-blue-600 mt-2"></p>
                     <p class="text-sm text-gray-500 mt-2"><i class="fas fa-info-circle"></i> Use your mouse to scroll and zoom. Click on markers for more information.</p>
                 </div>
             </div>
@@ -298,9 +299,73 @@
     <script src="js/trek-details.js"></script>
     <script>
         let trekMap;
+        let routeLayer;
 
-        function initializeMap(trekData) {
+        function clearRouteLayer() {
+            if (routeLayer) {
+                trekMap.removeLayer(routeLayer);
+                routeLayer = null;
+            }
+        }
+
+        function drawRouteLine(routeCoords) {
+            clearRouteLayer();
+            if (!routeCoords || routeCoords.length === 0) {
+                return;
+            }
+
+            routeLayer = L.polyline(routeCoords, { color: '#007bff', weight: 4, opacity: 0.7 }).addTo(trekMap);
+            trekMap.fitBounds(routeLayer.getBounds(), { padding: [40, 40] });
+        }
+
+        function parseGpxTrackPoints(gpxText) {
+            const parser = new DOMParser();
+            const gpxDoc = parser.parseFromString(gpxText, 'application/xml');
+            const parseError = gpxDoc.querySelector('parsererror');
+
+            if (parseError) {
+                console.error('GPX parse error:', parseError.textContent);
+                return [];
+            }
+
+            const trkpts = Array.from(gpxDoc.querySelectorAll('trkpt'));
+            return trkpts.map(pt => {
+                const lat = parseFloat(pt.getAttribute('lat'));
+                const lon = parseFloat(pt.getAttribute('lon'));
+                return [lat, lon];
+            }).filter(coordinate => Number.isFinite(coordinate[0]) && Number.isFinite(coordinate[1]));
+        }
+
+        async function loadGpxRoute(gpxFile) {
+            if (!gpxFile) {
+                return null;
+            }
+
+            try {
+                const response = await fetch(gpxFile);
+                if (!response.ok) {
+                    console.error(`Failed to load GPX file: ${gpxFile} (${response.status})`);
+                    return null;
+                }
+
+                const gpxText = await response.text();
+                const trackPoints = parseGpxTrackPoints(gpxText);
+                if (trackPoints.length) {
+                    drawRouteLine(trackPoints);
+                    return trackPoints;
+                }
+
+                console.warn('GPX contains no track points', gpxFile);
+                return null;
+            } catch (error) {
+                console.error('Error loading GPX route:', error);
+                return null;
+            }
+        }
+
+        async function initializeMap(trekData) {
             const coords = (trekData && trekData.coordinates) || { lat: 28.3949, lng: 84.1240, name: 'Nepal', zoom: 7 };
+            const gpxRouteLink = document.getElementById('gpx-route-link');
 
             if (!trekMap) {
                 trekMap = L.map('trek-map').setView([coords.lat, coords.lng], coords.zoom);
@@ -318,9 +383,33 @@
                 });
             }
 
+            clearRouteLayer();
+
             L.marker([coords.lat, coords.lng]).addTo(trekMap)
                 .bindPopup(`<strong>${coords.name}</strong><br>Trek Destination`)
                 .openPopup();
+
+            if (trekData && trekData.gpxFile) {
+                if (gpxRouteLink) {
+                    gpxRouteLink.innerHTML = `<a href="${trekData.gpxFile}" target="_blank" rel="noopener">Download/Inspect GPX route</a>`;
+                }
+
+                const gpxPoints = await loadGpxRoute(trekData.gpxFile);
+                if (!gpxPoints || !gpxPoints.length) {
+                    // Fallback to explicit route path if available
+                    if (trekData.routePath) {
+                        drawRouteLine(trekData.routePath);
+                    }
+                }
+            } else {
+                if (gpxRouteLink) {
+                    gpxRouteLink.textContent = '';
+                }
+
+                if (trekData && trekData.routePath) {
+                    drawRouteLine(trekData.routePath);
+                }
+            }
         }
 
         document.addEventListener('DOMContentLoaded', function() {
@@ -457,4 +546,4 @@
     </script>
 </body>
 </html></content>
-<parameter name="filePath">c:\Users\Kripa Karki\nepalmood - Copy\details.html
+<parameter name="filePath">c:\Users\Kripa Karki\yatra - Copy\details.html
