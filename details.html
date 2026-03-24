@@ -6,6 +6,8 @@
     <title>Trek Details - NepalMood</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
     <style>
         .hero-section {
             background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
@@ -73,6 +75,31 @@
                 border: 1px solid #e5e7eb;
             }
         }
+
+        #trek-map {
+            width: 100%;
+            height: 500px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 1;
+        }
+
+        .map-controls {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 400;
+            background: white;
+            padding: 5px;
+            border-radius: 4px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .map-container-wrapper {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+    
     </style>
 </head>
 <body class="bg-gray-100 font-sans">
@@ -131,6 +158,19 @@
             <div class="detail-card">
                 <h2 class="text-2xl font-bold text-gray-800 mb-4">Overview</h2>
                 <p id="overview-text" class="text-gray-600 leading-relaxed"></p>
+            </div>
+        </section>
+
+        <!-- Trek Map Section -->
+        <section class="detail-section no-print">
+            <div class="detail-card p-0 overflow-hidden">
+                <div class="px-6 py-4 border-b">
+                    <h2 class="text-2xl font-bold text-gray-800">Trek Location & Route</h2>
+                </div>
+                <div class="map-container-wrapper p-4">
+                    <div id="trek-map"></div>
+                    <p class="text-sm text-gray-500 mt-2"><i class="fas fa-info-circle"></i> Use your mouse to scroll and zoom. Click on markers for more information.</p>
+                </div>
             </div>
         </section>
 
@@ -257,6 +297,32 @@
 
     <script src="js/trek-details.js"></script>
     <script>
+        let trekMap;
+
+        function initializeMap(trekData) {
+            const coords = (trekData && trekData.coordinates) || { lat: 28.3949, lng: 84.1240, name: 'Nepal', zoom: 7 };
+
+            if (!trekMap) {
+                trekMap = L.map('trek-map').setView([coords.lat, coords.lng], coords.zoom);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap contributors',
+                    maxZoom: 19,
+                    minZoom: 2
+                }).addTo(trekMap);
+            } else {
+                trekMap.setView([coords.lat, coords.lng], coords.zoom);
+                trekMap.eachLayer(layer => {
+                    if (layer instanceof L.Marker) {
+                        trekMap.removeLayer(layer);
+                    }
+                });
+            }
+
+            L.marker([coords.lat, coords.lng]).addTo(trekMap)
+                .bindPopup(`<strong>${coords.name}</strong><br>Trek Destination`)
+                .openPopup();
+        }
+
         document.addEventListener('DOMContentLoaded', function() {
             // Get trek ID from URL parameters
             const urlParams = new URLSearchParams(window.location.search);
@@ -273,6 +339,9 @@
                 document.getElementById('trek-title').textContent = 'Trek Not Found';
                 return;
             }
+
+            // Initialize map with trek location
+            setTimeout(() => initializeMap(trekData), 100);
 
             // Populate the page with trek data
             document.getElementById('trek-title').textContent = trekData.title;
