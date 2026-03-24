@@ -1,9 +1,9 @@
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
     // Mobile menu toggle
     const mobileMenuButton = document.querySelector('.mobile-menu-button');
     if (mobileMenuButton) {
         const nav = document.querySelector('nav');
-        mobileMenuButton.addEventListener('click', function() {
+        mobileMenuButton.addEventListener('click', function () {
             nav.classList.toggle('mobile-menu-open');
         });
     }
@@ -11,7 +11,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Form submission handling
     const findButton = document.getElementById('find-destinations');
     if (findButton) {
-        findButton.addEventListener('click', function() {
+        findButton.addEventListener('click', function () {
             processForm();
         });
     }
@@ -26,7 +26,7 @@ function processForm() {
     const climate = document.getElementById('climate').value;
     const activityLevel = document.getElementById('activity-level').value;
     const budget = document.getElementById('budget').value;
-    
+
     // Get selected interests
     const interestCheckboxes = document.querySelectorAll('input[name="interests"]:checked');
     const interests = Array.from(interestCheckboxes).map(checkbox => checkbox.value);
@@ -39,13 +39,13 @@ function processForm() {
 
     // Generate recommendations
     const recommendations = generateRecommendations(mood, season, tripLength, climate, activityLevel, budget, interests);
-    
+
     // Display recommendations
     displayRecommendations(recommendations);
-    
+
     // Show recommendations section
     document.getElementById('recommendations').classList.remove('hidden');
-    
+
     // Scroll to recommendations
     document.getElementById('recommendations').scrollIntoView({ behavior: 'smooth' });
 }
@@ -55,53 +55,53 @@ function generateRecommendations(mood, season, tripLength, climate, activityLeve
     // Calculate match score for each destination
     const scoredDestinations = destinations.map(destination => {
         let score = 0;
-        
+
         // Score based on mood match
-        if (destination.mood.includes(mood)) {
+        if (destination.mood && destination.mood.includes(mood)) {
             score += 3; // Mood is important, so higher weight
         }
-        
+
         // Score based on season match
-        if (destination.season.includes(season)) {
+        if (destination.season && destination.season.includes(season)) {
             score += 2;
         }
-        
+
         // Score based on trip length match
-        if (destination.tripLength.includes(tripLength)) {
+        if (destination.tripLength && destination.tripLength.includes(tripLength)) {
             score += 1;
         }
-        
+
         // Score based on climate match
-        if (destination.climate.includes(climate)) {
+        if (destination.climate && destination.climate.includes(climate)) {
             score += 2;
         }
-        
+
         // Score based on activity level match
-        if (destination.activityLevel.includes(activityLevel)) {
+        if (destination.activityLevel && destination.activityLevel.includes(activityLevel)) {
             score += 2;
         }
-        
+
         // Score based on budget match
-        if (destination.budget.includes(budget)) {
+        if (destination.budget && destination.budget.includes(budget)) {
             score += 2;
         }
-        
+
         // Score based on interests match
-        const interestMatches = interests.filter(interest => 
-            destination.interests.includes(interest)
+        const interestMatches = interests.filter(interest =>
+            destination.interests && destination.interests.includes(interest)
         ).length;
-        
+
         score += interestMatches;
-        
+
         return {
             ...destination,
             score: score
         };
     });
-    
+
     // Sort destinations by score (highest first)
     const sortedDestinations = scoredDestinations.sort((a, b) => b.score - a.score);
-    
+
     // Return top 6 recommendations
     return sortedDestinations.slice(0, 6);
 }
@@ -109,15 +109,15 @@ function generateRecommendations(mood, season, tripLength, climate, activityLeve
 // Display recommendations in the UI
 function displayRecommendations(recommendations) {
     const container = document.getElementById('recommendation-container');
-    
+
     // Clear previous recommendations
     container.innerHTML = '';
-    
+
     // Add new recommendation cards
     recommendations.forEach(recommendation => {
         const card = document.createElement('div');
         card.className = 'bg-white rounded-lg shadow-md overflow-hidden recommendation-card';
-        
+
         card.innerHTML = `
             <div class="h-48 overflow-hidden">
                 <img src="${recommendation.image}" alt="${recommendation.name}" class="w-full h-full object-cover">
@@ -139,10 +139,10 @@ function displayRecommendations(recommendations) {
                 </div>
             </div>
         `;
-        
+
         container.appendChild(card);
     });
-    
+
     // If no recommendations
     if (recommendations.length === 0) {
         container.innerHTML = `

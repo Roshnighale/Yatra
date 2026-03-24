@@ -121,6 +121,7 @@
     </footer>
 
     <script src="js/destinations.js"></script>
+    <script src="js/trek-details.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             // Load all destinations
@@ -130,6 +131,8 @@
             destinations.forEach(destination => {
                 const card = document.createElement('div');
                 card.className = 'bg-white rounded-lg shadow-md overflow-hidden destination-card';
+                
+                const hasDetails = getTrekDetails(destination.id) !== null;
                 
                 card.innerHTML = `
                     <div class="h-48 overflow-hidden">
@@ -145,11 +148,12 @@
                                 </span>
                             `).join('')}
                         </div>
+                        ${hasDetails ? `
                         <div class="mt-4">
-                            <a href="#" class="inline-block bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-md transition duration-300">
+                            <a href="details.html?id=${destination.id}" class="inline-block bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-md transition duration-300">
                                 View Details
                             </a>
-                        </div>
+                        </div>` : ''}
                     </div>
                 `;
                 

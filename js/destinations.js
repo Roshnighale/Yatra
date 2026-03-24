@@ -1,5 +1,5 @@
 // Sample destination data for Nepal-focused recommendation system
-const destinations = [
+var destinations = [
     {
         id: 1,
         name: "Kathmandu Valley",

@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trek Details - NepalMood</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .hero-section {
+            background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
+                url('https://public.youware.com/users-website-assets/prod/1e6b8fef-19d2-424c-ac94-d8f2e7904a8e/15273c37665c4b8896924a8825bdbe3c.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            height: 40vh;
+        }
+
+        .detail-section {
+            margin-bottom: 2rem;
+        }
+
+        .detail-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .itinerary-item {
+            border-left: 4px solid #3b82f6;
+            padding-left: 1rem;
+            margin-bottom: 1rem;
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 4px;
+        }
+
+        .budget-breakdown {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .budget-item {
+            background: #f1f5f9;
+            padding: 1rem;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .permit-list, .packing-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 0.5rem;
+        }
+
+        .permit-item, .packing-item {
+            background: #f8fafc;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            border-left: 3px solid #10b981;
+        }
+
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            .detail-card {
+                box-shadow: none;
+                border: 1px solid #e5e7eb;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg no-print">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between">
+                <div class="flex space-x-7">
+                    <div>
+                        <a href="index.html" class="flex items-center py-4">
+                            <span class="text-blue-600 text-xl font-bold">Ghumau</span>
+                        </a>
+                    </div>
+                    <div class="hidden md:flex items-center space-x-1">
+                        <a href="index.html" class="py-4 px-2 text-gray-500 font-semibold hover:text-blue-600 transition duration-300">Home</a>
+                        <a href="destinations.html" class="py-4 px-2 text-blue-600 border-b-4 border-blue-600 font-semibold">Destinations</a>
+                        <a href="experiences.html" class="py-4 px-2 text-gray-500 font-semibold hover:text-blue-600 transition duration-300">Experiences</a>
+
+                        <a href="contact.html" class="py-4 px-2 text-gray-500 font-semibold hover:text-blue-600 transition duration-300">Contact</a>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-3">
+                    <a href="signup.html" class="py-2 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition duration-300">Sign Up</a>
+                </div>
+                <div class="md:hidden flex items-center">
+                    <button class="outline-none mobile-menu-button">
+                        <i class="fas fa-bars text-gray-500 text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section flex items-center justify-center no-print">
+        <div class="text-center px-4">
+            <h1 id="trek-title" class="text-3xl md:text-5xl font-bold text-white mb-4">Trek Details</h1>
+            <p class="text-xl text-white">Complete information for your trekking adventure</p>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="max-w-4xl mx-auto px-4 py-8">
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap gap-4 mb-8 no-print">
+            <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg transition duration-300 flex items-center gap-2">
+                <i class="fas fa-print"></i> Print Itinerary
+            </button>
+            <button onclick="downloadItinerary()" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-6 rounded-lg transition duration-300 flex items-center gap-2">
+                <i class="fas fa-download"></i> Download Itinerary
+            </button>
+        </div>
+
+        <!-- Overview Section -->
+        <section class="detail-section">
+            <div class="detail-card">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Overview</h2>
+                <p id="overview-text" class="text-gray-600 leading-relaxed"></p>
+            </div>
+        </section>
+
+        <!-- Key Information -->
+        <section class="detail-section">
+            <div class="detail-card">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Key Information</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <strong class="text-gray-700">Duration:</strong>
+                        <span id="duration" class="text-gray-600 ml-2"></span>
+                    </div>
+                    <div>
+                        <strong class="text-gray-700">Difficulty:</strong>
+                        <span id="difficulty" class="text-gray-600 ml-2"></span>
+                    </div>
+                    <div>
+                        <strong class="text-gray-700">Best Season:</strong>
+                        <span id="best-season" class="text-gray-600 ml-2"></span>
+                    </div>
+                    <div>
+                        <strong class="text-gray-700">Starting Point:</strong>
+                        <span id="starting-point" class="text-gray-600 ml-2"></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Budget Information -->
+        <section class="detail-section">
+            <div class="detail-card">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Budget Information</h2>
+                <div class="mb-4">
+                    <strong class="text-lg text-gray-700">Estimated Total Cost:</strong>
+                    <span id="total-budget" class="text-xl text-blue-600 ml-2 font-semibold"></span>
+                </div>
+                <h3 class="text-lg font-semibold text-gray-700 mb-3">Cost Breakdown:</h3>
+                <div id="budget-breakdown" class="budget-breakdown">
+                    <!-- Budget items will be populated here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Route Information -->
+        <section class="detail-section">
+            <div class="detail-card">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Route Information</h2>
+                <p id="route-info" class="text-gray-600 leading-relaxed"></p>
+            </div>
+        </section>
+
+        <!-- Itinerary -->
+        <section class="detail-section">
+            <div class="detail-card">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Itinerary</h2>
+                <div id="itinerary-list" class="space-y-2">
+                    <!-- Itinerary items will be populated here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Required Permits -->
+        <section class="detail-section">
+            <div class="detail-card">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Required Permits</h2>
+                <div id="permits-list" class="permit-list">
+                    <!-- Permits will be populated here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Packing Checklist -->
+        <section class="detail-section">
+            <div class="detail-card">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Packing Checklist</h2>
+                <div id="packing-list" class="packing-list">
+                    <!-- Packing items will be populated here -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-xl font-bold mb-4">NepalMood</h3>
+                    <p class="text-gray-400">Redefining Nepal travel with personalized recommendations based on your mood, time, and preferences.</p>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Quick Links</h4>
+                    <ul class="space-y-2">
+                        <li><a href="index.html" class="text-gray-400 hover:text-white transition duration-300">Home</a></li>
+                        <li><a href="about.html" class="text-gray-400 hover:text-white transition duration-300">About Us</a></li>
+                        <li><a href="destinations.html" class="text-gray-400 hover:text-white transition duration-300">Destinations</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition duration-300">Travel Tips</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Support</h4>
+                    <ul class="space-y-2">
+                        <li><a href="contact.html" class="text-gray-400 hover:text-white transition duration-300">Contact Us</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition duration-300">FAQ</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition duration-300">Privacy Policy</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition duration-300">Terms of Service</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Connect With Us</h4>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white transition duration-300"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition duration-300"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition duration-300"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition duration-300"><i class="fab fa-pinterest"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center">
+                <p class="text-gray-400">&copy; 2025 NepalMood. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/trek-details.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get trek ID from URL parameters
+            const urlParams = new URLSearchParams(window.location.search);
+            const trekId = urlParams.get('id');
+
+            if (!trekId) {
+                document.getElementById('trek-title').textContent = 'Trek Not Found';
+                return;
+            }
+
+            const trekData = getTrekDetails(parseInt(trekId));
+
+            if (!trekData) {
+                document.getElementById('trek-title').textContent = 'Trek Not Found';
+                return;
+            }
+
+            // Populate the page with trek data
+            document.getElementById('trek-title').textContent = trekData.title;
+            document.getElementById('overview-text').textContent = trekData.overview;
+
+            // Key Information
+            document.getElementById('duration').textContent = trekData.keyInfo.duration;
+            document.getElementById('difficulty').textContent = trekData.keyInfo.difficulty;
+            document.getElementById('best-season').textContent = trekData.keyInfo.bestSeason;
+            document.getElementById('starting-point').textContent = trekData.keyInfo.startingPoint;
+
+            // Budget Information
+            document.getElementById('total-budget').textContent = trekData.budget.total;
+
+            const budgetBreakdown = document.getElementById('budget-breakdown');
+            Object.entries(trekData.budget.breakdown).forEach(([key, value]) => {
+                const item = document.createElement('div');
+                item.className = 'budget-item';
+                item.innerHTML = `
+                    <div class="font-semibold text-gray-700 capitalize">${key}</div>
+                    <div class="text-blue-600 font-bold">${value}</div>
+                `;
+                budgetBreakdown.appendChild(item);
+            });
+
+            // Route Information
+            document.getElementById('route-info').textContent = trekData.route;
+
+            // Itinerary
+            const itineraryList = document.getElementById('itinerary-list');
+            trekData.itinerary.forEach(day => {
+                const item = document.createElement('div');
+                item.className = 'itinerary-item';
+                item.textContent = day;
+                itineraryList.appendChild(item);
+            });
+
+            // Required Permits
+            const permitsList = document.getElementById('permits-list');
+            trekData.permits.forEach(permit => {
+                const item = document.createElement('div');
+                item.className = 'permit-item';
+                item.textContent = permit;
+                permitsList.appendChild(item);
+            });
+
+            // Packing Checklist
+            const packingList = document.getElementById('packing-list');
+            trekData.packingChecklist.forEach(item => {
+                const listItem = document.createElement('div');
+                listItem.className = 'packing-item';
+                listItem.textContent = item;
+                packingList.appendChild(listItem);
+            });
+        });
+
+        // Download itinerary as text file
+        function downloadItinerary() {
+            const trekTitle = document.getElementById('trek-title').textContent;
+            const content = generateItineraryText();
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${trekTitle.replace(/\s+/g, '_')}_Itinerary.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Generate text content for download
+        function generateItineraryText() {
+            const trekTitle = document.getElementById('trek-title').textContent;
+            const overview = document.getElementById('overview-text').textContent;
+            const duration = document.getElementById('duration').textContent;
+            const difficulty = document.getElementById('difficulty').textContent;
+            const bestSeason = document.getElementById('best-season').textContent;
+            const startingPoint = document.getElementById('starting-point').textContent;
+            const totalBudget = document.getElementById('total-budget').textContent;
+            const route = document.getElementById('route-info').textContent;
+
+            let content = `${trekTitle}\n${'='.repeat(trekTitle.length)}\n\n`;
+            content += `OVERVIEW:\n${overview}\n\n`;
+            content += `KEY INFORMATION:\n`;
+            content += `Duration: ${duration}\n`;
+            content += `Difficulty: ${difficulty}\n`;
+            content += `Best Season: ${bestSeason}\n`;
+            content += `Starting Point: ${startingPoint}\n\n`;
+            content += `BUDGET: ${totalBudget}\n\n`;
+            content += `ROUTE: ${route}\n\n`;
+            content += `ITINERARY:\n`;
+
+            const itineraryItems = document.querySelectorAll('#itinerary-list .itinerary-item');
+            itineraryItems.forEach((item, index) => {
+                content += `${index + 1}. ${item.textContent}\n`;
+            });
+
+            content += `\nREQUIRED PERMITS:\n`;
+            const permits = document.querySelectorAll('#permits-list .permit-item');
+            permits.forEach(permit => {
+                content += `• ${permit.textContent}\n`;
+            });
+
+            content += `\nPACKING CHECKLIST:\n`;
+            const packingItems = document.querySelectorAll('#packing-list .packing-item');
+            packingItems.forEach(item => {
+                content += `• ${item.textContent}\n`;
+            });
+
+            return content;
+        }
+    </script>
+</body>
+</html></content>
+<parameter name="filePath">c:\Users\Kripa Karki\nepalmood - Copy\details.html
