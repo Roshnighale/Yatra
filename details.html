@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Trek Details - NepalMood</title>
+    <title>Trek Details - Yatra</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
@@ -110,7 +110,7 @@
                 <div class="flex space-x-7">
                     <div>
                         <a href="index.html" class="flex items-center py-4">
-                            <span class="text-blue-600 text-xl font-bold">Ghumau</span>
+                            <span class="text-blue-600 text-xl font-bold">Yatra</span>
                         </a>
                     </div>
                     <div class="hidden md:flex items-center space-x-1">
@@ -200,6 +200,20 @@
             </div>
         </section>
 
+        <!-- Your Current Location -->
+        <section class="detail-section">
+            <div class="detail-card">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Your Current Location</h2>
+                <div id="location-info" class="text-gray-600">
+                    <p id="location-status">Getting your location...</p>
+                    <p id="location-coordinates" class="text-sm text-gray-500 mt-2"></p>
+                </div>
+                <button id="refresh-location" class="mt-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition duration-300">
+                    <i class="fas fa-map-marker-alt mr-2"></i>Refresh Location
+                </button>
+            </div>
+        </section>
+
         <!-- Budget Information -->
         <section class="detail-section">
             <div class="detail-card">
@@ -259,7 +273,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
                 <div>
-                    <h3 class="text-xl font-bold mb-4">NepalMood</h3>
+                    <h3 class="text-xl font-bold mb-4">Yatra</h3>
                     <p class="text-gray-400">Redefining Nepal travel with personalized recommendations based on your mood, time, and preferences.</p>
                 </div>
                 <div>
@@ -291,7 +305,7 @@
                 </div>
             </div>
             <div class="border-t border-gray-700 mt-8 pt-8 text-center">
-                <p class="text-gray-400">&copy; 2025 NepalMood. All rights reserved.</p>
+                <p class="text-gray-400">&copy; 2025 Yatra. All rights reserved.</p>
             </div>
         </div>
     </footer>
@@ -300,6 +314,79 @@
     <script>
         let trekMap;
         let routeLayer;
+        let userLocationMarker;
+        let userLocation = null;
+
+        // Function to get user's current location
+        function getUserLocation() {
+            const locationStatus = document.getElementById('location-status');
+            const locationCoords = document.getElementById('location-coordinates');
+
+            if (!navigator.geolocation) {
+                locationStatus.textContent = 'Geolocation is not supported by this browser.';
+                return;
+            }
+
+            locationStatus.textContent = 'Getting your location...';
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    const accuracy = position.coords.accuracy;
+
+                    userLocation = { lat, lng };
+
+                    locationStatus.textContent = `Location found! (Accuracy: ±${Math.round(accuracy)}m)`;
+                    locationCoords.textContent = `Latitude: ${lat.toFixed(6)}, Longitude: ${lng.toFixed(6)}`;
+
+                    // Add marker to map if map is initialized
+                    if (trekMap) {
+                        addUserLocationToMap(lat, lng);
+                    }
+                },
+                (error) => {
+                    let errorMessage = 'Unable to retrieve your location.';
+                    switch(error.code) {
+                        case error.PERMISSION_DENIED:
+                            errorMessage = 'Location access denied by user.';
+                            break;
+                        case error.POSITION_UNAVAILABLE:
+                            errorMessage = 'Location information is unavailable.';
+                            break;
+                        case error.TIMEOUT:
+                            errorMessage = 'Location request timed out.';
+                            break;
+                    }
+                    locationStatus.textContent = errorMessage;
+                    locationCoords.textContent = '';
+                    userLocation = null;
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 300000 // 5 minutes
+                }
+            );
+        }
+
+        // Function to add user location marker to map
+        function addUserLocationToMap(lat, lng) {
+            if (userLocationMarker) {
+                trekMap.removeLayer(userLocationMarker);
+            }
+
+            userLocationMarker = L.marker([lat, lng], {
+                icon: L.divIcon({
+                    className: 'user-location-marker',
+                    html: '<div style="background-color: #ff6b6b; width: 20px; height: 20px; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 10px rgba(0,0,0,0.3);"></div>',
+                    iconSize: [20, 20],
+                    iconAnchor: [10, 10]
+                })
+            }).addTo(trekMap)
+            .bindPopup('<strong>You are here</strong>')
+            .openPopup();
+        }
 
         function clearRouteLayer() {
             if (routeLayer) {
@@ -389,6 +476,13 @@
                 .bindPopup(`<strong>${coords.name}</strong><br>Trek Destination`)
                 .openPopup();
 
+            // Add user location marker if available
+            if (userLocation) {
+                addUserLocationToMap(userLocation.lat, userLocation.lng);
+            }
+
+            // Note: User location marker will be added separately when location is obtained
+
             if (trekData && trekData.gpxFile) {
                 if (gpxRouteLink) {
                     gpxRouteLink.innerHTML = `<a href="${trekData.gpxFile}" target="_blank" rel="noopener">Download/Inspect GPX route</a>`;
@@ -431,6 +525,12 @@
 
             // Initialize map with trek location
             setTimeout(() => initializeMap(trekData), 100);
+
+            // Get user's current location
+            getUserLocation();
+
+            // Add event listener for refresh location button
+            document.getElementById('refresh-location').addEventListener('click', getUserLocation);
 
             // Populate the page with trek data
             document.getElementById('trek-title').textContent = trekData.title;
