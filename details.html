@@ -167,6 +167,47 @@
         }
 
         /* ========================================
+           Waypoint Marker Styles
+           ======================================== */
+        .waypoint-marker {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            transition: transform 0.2s ease;
+        }
+
+        .waypoint-marker:hover {
+            transform: scale(1.1);
+        }
+
+        .waypoint-marker.restaurant div {
+            animation: pulse 2s infinite;
+        }
+
+        .waypoint-marker.forest div {
+            animation: bounce 2s infinite;
+        }
+
+        .waypoint-marker.campground div {
+            animation: wiggle 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-2px); }
+            60% { transform: translateY(-1px); }
+        }
+
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-3deg); }
+            75% { transform: rotate(3deg); }
+        }
+
+        /* ========================================
            Gallery Styles
            ======================================== */
         #gallery-section {
@@ -416,17 +457,6 @@
             </div>
         </section>
 
-        <!-- Gallery Section -->
-        <section class="detail-section" id="gallery-section">
-            <div class="detail-card">
-                <h2 class="text-2xl font-bold text-gray-800 mb-2">Community Gallery</h2>
-                <p class="text-sm text-gray-500 mb-4">Photos and videos uploaded by trekkers</p>
-                <div id="gallery-grid">
-                    <!-- Gallery items will be loaded here by firebase-upload.js -->
-                </div>
-            </div>
-        </section>
-
         <!-- Trek Map Section -->
         <section class="detail-section no-print">
             <div class="detail-card p-0 overflow-hidden">
@@ -613,7 +643,6 @@
 
     <script src="js/wishlist.js"></script>
     <script src="js/trek-details.js"></script>
-    <script src="js/firebase-upload.js"></script>
     <script>
         let trekMap;
         let routeLayer;
@@ -753,6 +782,110 @@
             }
         }
 
+        // ========================================
+        // GPX Waypoint Parsing and Marker Creation
+        // ========================================
+        function parseGpxWaypoints(gpxText) {
+            const parser = new DOMParser();
+            const gpxDoc = parser.parseFromString(gpxText, 'application/xml');
+            const parseError = gpxDoc.querySelector('parsererror');
+
+            if (parseError) {
+                console.error('GPX parse error:', parseError.textContent);
+                return [];
+            }
+
+            const waypoints = Array.from(gpxDoc.querySelectorAll('wpt'));
+            return waypoints.map(wpt => {
+                const lat = parseFloat(wpt.getAttribute('lat'));
+                const lon = parseFloat(wpt.getAttribute('lon'));
+                const name = wpt.querySelector('name')?.textContent || 'Unnamed Point';
+                const ele = wpt.querySelector('ele')?.textContent;
+                const sym = wpt.querySelector('sym')?.textContent;
+
+                return {
+                    lat,
+                    lon,
+                    name,
+                    elevation: ele ? parseFloat(ele).toFixed(0) : null,
+                    symbol: sym
+                };
+            }).filter(wpt => Number.isFinite(wpt.lat) && Number.isFinite(wpt.lon));
+        }
+
+        function getWaypointIcon(symbol) {
+            // Return appropriate icon based on waypoint symbol
+            switch (symbol) {
+                case 'Restaurant':
+                    return L.divIcon({
+                        className: 'waypoint-marker restaurant',
+                        html: '<div style="background-color: #ff6b6b; width: 24px; height: 24px; border-radius: 50%; border: 2px solid white; display: flex; align-items: center; justify-content: center; font-size: 12px; color: white; font-weight: bold;">🍽️</div>',
+                        iconSize: [24, 24],
+                        iconAnchor: [12, 12]
+                    });
+                case 'Forest':
+                    return L.divIcon({
+                        className: 'waypoint-marker forest',
+                        html: '<div style="background-color: #22c55e; width: 24px; height: 24px; border-radius: 50%; border: 2px solid white; display: flex; align-items: center; justify-content: center; font-size: 12px; color: white; font-weight: bold;">🌲</div>',
+                        iconSize: [24, 24],
+                        iconAnchor: [12, 12]
+                    });
+                case 'Campground':
+                    return L.divIcon({
+                        className: 'waypoint-marker campground',
+                        html: '<div style="background-color: #f59e0b; width: 24px; height: 24px; border-radius: 50%; border: 2px solid white; display: flex; align-items: center; justify-content: center; font-size: 12px; color: white; font-weight: bold;">⛺</div>',
+                        iconSize: [24, 24],
+                        iconAnchor: [12, 12]
+                    });
+                default:
+                    // Default marker for regular waypoints
+                    return L.divIcon({
+                        className: 'waypoint-marker default',
+                        html: '<div style="background-color: #3b82f6; width: 20px; height: 20px; border-radius: 50%; border: 2px solid white; box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3);"></div>',
+                        iconSize: [20, 20],
+                        iconAnchor: [10, 10]
+                    });
+            }
+        }
+
+        function addWaypointMarkers(gpxFile) {
+            if (!gpxFile || !trekMap) return;
+
+            fetch(gpxFile)
+                .then(response => {
+                    if (!response.ok) {
+                        console.error(`Failed to load GPX waypoints: ${gpxFile} (${response.status})`);
+                        return;
+                    }
+                    return response.text();
+                })
+                .then(gpxText => {
+                    if (!gpxText) return;
+
+                    const waypoints = parseGpxWaypoints(gpxText);
+                    console.log(`Loaded ${waypoints.length} waypoints from ${gpxFile}`);
+
+                    waypoints.forEach(waypoint => {
+                        const icon = getWaypointIcon(waypoint.symbol);
+                        const marker = L.marker([waypoint.lat, waypoint.lon], { icon }).addTo(trekMap);
+
+                        // Create popup content
+                        let popupContent = `<strong>${waypoint.name}</strong>`;
+                        if (waypoint.elevation) {
+                            popupContent += `<br>Elevation: ${waypoint.elevation}m`;
+                        }
+                        if (waypoint.symbol) {
+                            popupContent += `<br>Type: ${waypoint.symbol}`;
+                        }
+
+                        marker.bindPopup(popupContent);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error loading GPX waypoints:', error);
+                });
+        }
+
         async function initializeMap(trekData) {
             const coords = (trekData && trekData.coordinates) || { lat: 28.3949, lng: 84.1240, name: 'Nepal', zoom: 7 };
             const gpxRouteLink = document.getElementById('gpx-route-link');
@@ -798,6 +931,9 @@
                         drawRouteLine(trekData.routePath);
                     }
                 }
+
+                // Add waypoint markers from GPX file
+                addWaypointMarkers(trekData.gpxFile);
             } else {
                 if (gpxRouteLink) {
                     gpxRouteLink.textContent = '';
@@ -825,12 +961,6 @@
                 document.getElementById('trek-title').textContent = 'Trek Not Found';
                 return;
             }
-
-            // Set current destination for Firebase uploads
-            setCurrentDestination(parseInt(trekId));
-
-            // Load gallery for this destination
-            loadGallery();
 
             // Initialize map with trek location
             setTimeout(() => initializeMap(trekData), 100);
