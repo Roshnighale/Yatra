@@ -20,24 +20,24 @@ document.addEventListener('DOMContentLoaded', function () {
 // Process the form and generate recommendations
 function processForm() {
     // Get form values
-    const mood = document.getElementById('mood').value;
+    const mood = document.getElementById('fitness').value;
     const season = document.getElementById('season').value;
     const tripLength = document.getElementById('trip-length').value;
     const climate = document.getElementById('climate').value;
     const activityLevel = document.getElementById('activity-level').value;
     const budget = document.getElementById('budget').value;
 
-    // Get selected interests
+    // Get selected interests (optional)
     const interestCheckboxes = document.querySelectorAll('input[name="interests"]:checked');
     const interests = Array.from(interestCheckboxes).map(checkbox => checkbox.value);
 
-    // Validate form
-    if (!mood || !season || !tripLength || !climate || !activityLevel || !budget || interests.length === 0) {
-        alert('Please fill out all fields and select at least one interest.');
+    // Validate required form fields only (interests are optional)
+    if (!mood || !season || !tripLength || !climate || !activityLevel || !budget) {
+        alert('Please fill out all required fields.');
         return;
     }
 
-    // Generate recommendations
+    // Generate recommendations, interests optional
     const recommendations = generateRecommendations(mood, season, tripLength, climate, activityLevel, budget, interests);
 
     // Display recommendations
@@ -51,7 +51,7 @@ function processForm() {
 }
 
 // Generate personalized recommendations based on user preferences
-function generateRecommendations(mood, season, tripLength, climate, activityLevel, budget, interests) {
+function generateRecommendations(mood, season, tripLength, climate, activityLevel, budget, interests = []) {
     // Calculate match score for each destination
     const scoredDestinations = destinations.map(destination => {
         let score = 0;
@@ -86,10 +86,12 @@ function generateRecommendations(mood, season, tripLength, climate, activityLeve
             score += 2;
         }
 
-        // Score based on interests match
-        const interestMatches = interests.filter(interest =>
-            destination.interests && destination.interests.includes(interest)
-        ).length;
+        // Score based on interests match, if provided
+        const interestMatches = (Array.isArray(interests) && interests.length > 0)
+            ? interests.filter(interest =>
+                destination.interests && destination.interests.includes(interest)
+              ).length
+            : 0;
 
         score += interestMatches;
 

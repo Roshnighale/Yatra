@@ -200,6 +200,16 @@
             </div>
         </section>
 
+        <!-- Key Highlights -->
+        <section class="detail-section">
+            <div class="detail-card">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Key Highlights</h2>
+                <ul id="highlights-list" class="list-disc list-inside text-gray-600 space-y-2">
+                    <!-- Highlights will be populated here -->
+                </ul>
+            </div>
+        </section>
+
         <!-- Your Current Location -->
         <section class="detail-section">
             <div class="detail-card">
@@ -542,13 +552,28 @@
 
             // Populate the page with trek data
             document.getElementById('trek-title').textContent = trekData.title;
-            document.getElementById('overview-text').textContent = trekData.overview;
+            document.getElementById('overview-text').textContent = trekData.fullDescription || trekData.overview;
 
             // Key Information
             document.getElementById('duration').textContent = trekData.keyInfo.duration;
             document.getElementById('difficulty').textContent = trekData.keyInfo.difficulty;
             document.getElementById('best-season').textContent = trekData.keyInfo.bestSeason;
             document.getElementById('starting-point').textContent = trekData.keyInfo.startingPoint;
+
+            // Key Highlights
+            const highlightsList = document.getElementById('highlights-list');
+            highlightsList.innerHTML = '';
+            if (trekData.keyHighlights && trekData.keyHighlights.length > 0) {
+                trekData.keyHighlights.forEach(highlight => {
+                    const li = document.createElement('li');
+                    li.textContent = highlight;
+                    highlightsList.appendChild(li);
+                });
+            } else {
+                const li = document.createElement('li');
+                li.textContent = 'Highlights not available yet.';
+                highlightsList.appendChild(li);
+            }
 
             // Budget Information
             const currencySelect = document.getElementById('currency-select');

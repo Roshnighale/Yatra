@@ -1,15 +1,22 @@
-// Detailed trek information for Nepal Mood
+// Detailed trek information for Yatra
 const trekDetails = {
     3: { // Everest Base Camp Trek
         title: "Everest Base Camp Trek",
-        coordinates: { lat: 27.9881, lng: 86.925, zoom: 10, name: 'Everest Base Camp Trek' },
+        coordinates: { lat: 27.804828, lng: 86.710347, zoom: 10, name: 'Everest Base Camp Trek' },
         overview: "The iconic trek to the base of the world's highest mountain, offering breathtaking mountain scenery and cultural encounters with Sherpa communities.",
+        fullDescription: "This trek takes you from the bustling capital of Kathmandu to remote Sherpa villages, passing through Sagarmatha National Park, stunning glaciers, and high-altitude viewpoints. It is ideal for experienced trekkers seeking a challenging high-altitude adventure with unique cultural insights.",
         keyInfo: {
             duration: "14 days",
             difficulty: "Advanced",
             bestSeason: "March-May, September-November",
             startingPoint: "Lukla (via Kathmandu)"
         },
+        keyHighlights: [
+            "Spectacular views of Mount Everest and surrounding peaks",
+            "Traditional Sherpa villages and cultural experiences",
+            "Sunrise views from Kala Patthar",
+            "Classic high-altitude trekking route with teahouse stay"
+        ],
         budget: {
             total: "$1500 - $2500 USD per person",
             breakdown: {
@@ -59,12 +66,19 @@ const trekDetails = {
         title: "Annapurna Circuit Trek",
         coordinates: { lat: 29.0295, lng: 84.6698, zoom: 9, name: 'Annapurna Circuit Trek' },
         overview: "One of the world's most diverse treks, passing through varied landscapes from subtropical forests to high alpine terrain and Tibetan culture.",
+        fullDescription: "The Annapurna Circuit offers an immersive journey through beautiful villages, hot springs, and spectacular high passes, including Thorong La. It is one of the most iconic long treks in Nepal, combining natural beauty with cultural experiences.",
         keyInfo: {
             duration: "15-20 days",
             difficulty: "Advanced",
             bestSeason: "March-May, September-November",
             startingPoint: "Kathmandu (via Beni or Pokhara)"
         },
+        keyHighlights: [
+            "Diverse landscapes from sub-tropical to alpine zones",
+            "Crossing Thorong La Pass at 5,416m",
+            "Views of Annapurna, Dhaulagiri, and Manaslu ranges",
+            "Cultural interactions in Gurung and Thakali villages"
+        ],
         budget: {
             total: "$1200 - $2200 USD per person",
             breakdown: {
@@ -118,12 +132,19 @@ const trekDetails = {
         title: "Langtang Valley Trek",
         coordinates: { lat: 28.2382, lng: 85.3206, zoom: 10, name: 'Langtang Valley Trek' },
         overview: "Less crowded trekking region close to Kathmandu with stunning mountain vistas, glaciers, and traditional Tamang culture.",
+        fullDescription: "Langtang Valley offers a compact but rewarding trek with dramatic scenery, Buddhist monasteries, and majestic snow peaks. It is an excellent option for trekkers looking for a shorter Himalayan adventure with cultural depth.",
         keyInfo: {
             duration: "8-10 days",
             difficulty: "Moderate",
             bestSeason: "March-May, September-November",
             startingPoint: "Kathmandu (via Syabrubesi)"
         },
+        keyHighlights: [
+            "Close proximity to Kathmandu with high mountain scenery",
+            "Glacial views and access to Kyanjin Gompa",
+            "Rich Tamang culture and less commercialized trails",
+            "Teahouse stays with panoramic vistas"
+        ],
         budget: {
             total: "$800 - $1400 USD per person",
             breakdown: {
@@ -166,12 +187,19 @@ const trekDetails = {
         title: "Rara Lake Trek",
         coordinates: { lat: 29.4917, lng: 82.0833, zoom: 10, name: 'Rara Lake Trek' },
         overview: "Remote and pristine alpine lake in western Nepal, surrounded by mountains and forests, perfect for wilderness exploration.",
+        fullDescription: "The trek to Rara Lake is a serene journey through dense forests and traditional villages into a pristine alpine basin. It is perfect for trekkers who want solitude and unspoiled natural beauty.",
         keyInfo: {
             duration: "10-12 days",
             difficulty: "Moderate",
             bestSeason: "March-May, September-November",
             startingPoint: "Kathmandu (via Nepalgunj)"
         },
+        keyHighlights: [
+            "Pristine alpine lake framed by snow-capped peaks",
+            "Remote wilderness with tranquil beauty",
+            "Traditional local culture of the far-western hills",
+            "Less crowded off-the-beaten-path experience"
+        ],
         budget: {
             total: "$1000 - $1600 USD per person",
             breakdown: {
@@ -216,12 +244,19 @@ const trekDetails = {
         title: "Upper Mustang Trek",
         coordinates: { lat: 29.1667, lng: 83.8667, zoom: 9, name: 'Upper Mustang Trek' },
         overview: "Remote desert-like region with ancient Tibetan culture, cave monasteries, and dramatic cliff-side villages.",
+        fullDescription: "Upper Mustang is a unique trekking experience in a high-altitude arid landscape with Tibetan-style villages and natural rock formations. Permits are required, but the reward is rare cultural encounters and dramatic scenery.",
         keyInfo: {
             duration: "14-16 days",
             difficulty: "Advanced",
             bestSeason: "March-May, September-November",
             startingPoint: "Kathmandu (via Pokhara)"
         },
+        keyHighlights: [
+            "Discover ancient walled city of Lo Manthang",
+            "High desert landscapes and Tibetan culture",
+            "Permitted region with unique architecture and caves",
+            "Scenic views of Annapurna and Dhaulagiri ranges"
+        ],
         budget: {
             total: "$2000 - $3500 USD per person",
             breakdown: {
@@ -328,12 +363,19 @@ const trekDetails = {
         title: "Manaslu Circuit Trek",
         coordinates: { lat: 28.5597, lng: 84.5597, zoom: 9, name: 'Manaslu Circuit Trek' },
         overview: "Challenging trek around Manaslu, the eighth highest mountain, through diverse landscapes and remote Tibetan-influenced villages with stunning views of the Himalayas.",
+        fullDescription: "The Manaslu Circuit Trek traverses remote valleys, elite high passes, and sacred sites while offering dramatic, uncrowded alpine scenery. It is recommended for fit trekkers seeking a strong wilderness and cultural experience.",
         keyInfo: {
             duration: "14-16 days",
             difficulty: "Advanced",
             bestSeason: "March-May, September-November",
             startingPoint: "Kathmandu (via Arughat Bazaar)"
         },
+        keyHighlights: [
+            "Larkya La Pass at 5,106m with panoramic Himalayan views",
+            "Remote villages with Mani walls and traditional culture",
+            "Beautiful glaciers, pastures, and terraced fields",
+            "Less crowded, authentic Himalayan experience"
+        ],
         budget: {
             total: "$1500 - $2500 USD per person",
             breakdown: {
