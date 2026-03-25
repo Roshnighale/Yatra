@@ -20,9 +20,9 @@ document.addEventListener('DOMContentLoaded', function () {
 // Process the form and generate recommendations
 function processForm() {
     try {
-        // Get form values - FIX: Changed from 'fitness' to 'mood' to match HTML id
-        const mood = document.getElementById('mood').value;
-        const season = document.getElementById('season').value;
+        // Get form values - RENAMED: Changed 'mood' to 'fitness' for consistency
+        const fitness = document.getElementById('fitness').value;
+        const travelDate = document.getElementById('travel-date').value; // NEW: Get selected date
         const tripLengthRaw = document.getElementById('trip-length').value;
         const climate = document.getElementById('climate').value;
         const activityLevelRaw = document.getElementById('activity-level').value;
@@ -32,12 +32,15 @@ function processForm() {
         const interestCheckboxes = document.querySelectorAll('input[name="interests"]:checked');
         const interests = Array.from(interestCheckboxes).map(checkbox => checkbox.value);
 
-        // VALIDATE: Ensure all required fields are filled
-        if (!mood || !season || !tripLengthRaw || !climate || !activityLevelRaw || !budget) {
+        // VALIDATE: Ensure all required fields are filled (date is optional)
+        if (!fitness || !tripLengthRaw || !climate || !activityLevelRaw || !budget) {
             alert('Please fill out all required fields.');
             console.warn('Form validation failed - missing fields');
             return;
         }
+
+        // PROCESS: Convert date to season if provided, otherwise use default logic
+        const season = travelDate ? getSeasonFromDate(travelDate) : null;
 
         // MAP: Convert form values to match destination data structure
         const tripLength = normalizeTripLength(tripLengthRaw);
@@ -45,8 +48,9 @@ function processForm() {
 
         // Log values for debugging
         console.log('Form submitted with values:', {
-            mood,
-            season,
+            fitness,
+            travelDate,
+            season: season || 'not specified',
             tripLength,
             climate,
             activityLevel,
@@ -55,13 +59,16 @@ function processForm() {
         });
 
         // Generate recommendations
-        const recommendations = generateRecommendations(mood, season, tripLength, climate, activityLevel, budget, interests);
+        const recommendations = generateRecommendations(fitness, season, tripLength, climate, activityLevel, budget, interests);
+
+        // NOTE: Season filtering is optional - only applied if user selected a date
+        // If no date selected, season will be null and season filtering is skipped
 
         // HANDLE: Empty results - show fallback message
         if (recommendations.length === 0) {
             console.warn('No recommendations found, trying with relaxed filters...');
             // Try again with more relaxed filtering
-            const fallbackRecommendations = generateRecommendationsFallback(mood, season, tripLength, climate, activityLevel, budget, interests);
+            const fallbackRecommendations = generateRecommendationsFallback(fitness, season, tripLength, climate, activityLevel, budget, interests);
             displayRecommendations(fallbackRecommendations);
         } else {
             displayRecommendations(recommendations);
@@ -104,8 +111,28 @@ function normalizeActivityLevel(activityLevelRaw) {
     return activityMap[activityLevelRaw] || activityLevelRaw;
 }
 
+// HELPER: Determine season from date (month-based) for Nepal trekking
+// Spring: March-May (best weather, clear views)
+// Summer: June-August (monsoon season, avoid)
+// Fall: September-November (excellent weather, popular)
+// Winter: December-February (cold, limited options)
+function getSeasonFromDate(dateString) {
+    if (!dateString) return null;
+
+    const date = new Date(dateString);
+    const month = date.getMonth() + 1; // getMonth() returns 0-11, so add 1
+
+    // Nepal trekking seasons based on months
+    if (month >= 3 && month <= 5) return 'spring';      // March-May
+    if (month >= 6 && month <= 8) return 'summer';      // June-August (monsoon)
+    if (month >= 9 && month <= 11) return 'fall';       // September-November
+    if (month === 12 || month === 1 || month === 2) return 'winter'; // December-February
+
+    return null; // Fallback
+}
+
 // Generate personalized recommendations based on user preferences
-function generateRecommendations(mood, season, tripLength, climate, activityLevel, budget, interests = []) {
+function generateRecommendations(fitness, season, tripLength, climate, activityLevel, budget, interests = []) {
     // Check if destinations data is available
     if (!destinations || destinations.length === 0) {
         console.error('Destinations data not loaded');
@@ -117,14 +144,14 @@ function generateRecommendations(mood, season, tripLength, climate, activityLeve
         let score = 0;
         let matchCount = 0;
 
-        // Score based on mood match (high priority)
-        if (destination.mood && destination.mood.includes(mood)) {
+        // Score based on fitness match (high priority)
+        if (destination.fitness && destination.fitness.includes(fitness)) {
             score += 30;
             matchCount++;
         }
 
-        // Score based on season match (handle "any" season)
-        if (season === 'any' || (destination.season && destination.season.includes(season))) {
+        // Score based on season match (only if date was provided and season determined)
+        if (season && destination.season && destination.season.includes(season)) {
             score += 20;
             matchCount++;
         }
@@ -180,7 +207,7 @@ function generateRecommendations(mood, season, tripLength, climate, activityLeve
 }
 
 // FALLBACK: Generate recommendations with relaxed filtering if no matches found
-function generateRecommendationsFallback(mood, season, tripLength, climate, activityLevel, budget, interests = []) {
+function generateRecommendationsFallback(fitness, season, tripLength, climate, activityLevel, budget, interests = []) {
     if (!destinations || destinations.length === 0) {
         return [];
     }
@@ -190,15 +217,14 @@ function generateRecommendationsFallback(mood, season, tripLength, climate, acti
         let score = 0;
 
         // Softer matching - if ANY field matches, include the destination
-        if (destination.mood && destination.mood.includes(mood)) {
+        if (destination.fitness && destination.fitness.includes(fitness)) {
             score += 20;
         } else {
             score += 1; // Still give points for being considered
         }
 
-        if (season === 'any') {
-            score += 10;
-        } else if (destination.season && destination.season.includes(season)) {
+        // Season matching (only if season was determined from date)
+        if (season && destination.season && destination.season.includes(season)) {
             score += 10;
         }
 

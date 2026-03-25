@@ -4,7 +4,7 @@
 
 1. **Main Issue: Wrong form field ID**
    - BEFORE: document.getElementById('fitness').value
-   - AFTER: document.getElementById('mood').value
+   - AFTER: document.getElementById('fitness').value
    ✓ This was preventing form values from being read!
 
 2. **Added Value Normalization**
@@ -18,7 +18,7 @@
 
 3. **Improved Scoring Algorithm**
    - Increased weights for critical fields:
-     * mood: 30 points (was 3)
+     * fitness: 30 points (was 3)
      * activity-level: 25 points (was 2)
      * budget: 25 points (was 2)
      * season: 20 points (was 2)
@@ -59,7 +59,7 @@
 
 ## HOW THE FIXES WORK:
 
-1. User fills form with preferences (mood, season, trip-length, etc.)
+1. User fills form with preferences (fitness, season, trip-length, etc.)
 2. Clicks "Find My Perfect Trek" button
 3. processForm() reads all form values correctly (now using correct IDs)
 4. Values are normalized to match destination data format
@@ -71,8 +71,8 @@
 
 ## TESTING CHECKLIST:
 
-✓ Form field IDs match HTML (fitness → mood)
-✓ Scoring gives higher weight to mood, budget, activity-level
+✓ Form field IDs match HTML (fitness → fitness)
+✓ Scoring gives higher weight to fitness, budget, activity-level
 ✓ "Any season" is handled specially
 ✓ Results display even with partial matches
 ✓ Error handling prevents crashes
