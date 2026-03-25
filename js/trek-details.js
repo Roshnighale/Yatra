@@ -654,10 +654,10 @@ const trekDetails = {
             "Lightweight backpack"
         ]
     },
-    1: { // Mardi Himal Trek
-        title: "Mardi Himal Trek",
-        coordinates: { lat: 28.7041, lng: 84.2065, zoom: 11, name: 'Mardi Himal Trek' },
-        overview: "A scenic short trek offering stunning Himalayan views with relatively short duration. Perfect for travelers with limited time, featuring rhododendron forests, beautiful villages, and Mardi Himal summit at 4,500m.",
+    1: { // Ghandruk Trek
+        title: "Ghandruk Trek",
+        coordinates: { lat: 28.7041, lng: 84.2065, zoom: 11, name: 'Ghandruk Trek' },
+        overview: "A scenic short trek offering stunning Himalayan views with relatively short duration. Perfect for travelers with limited time, featuring rhododendron forests, beautiful villages, and Poon hill at 4,000m.",
         keyInfo: {
             duration: "4-5 days",
             difficulty: "Moderate",
@@ -674,14 +674,14 @@ const trekDetails = {
                 guidePorter: "$100 (guide services)"
             }
         },
-        route: "Pokhara - Forest Camp - Australian Base Camp - Mardi Himal Summit - Pokhara",
-        gpxFile: "routes/1. Mardi Himal Trek Coordinates.gpx",
+        route: "Pokhara - Naudanda - Nayapul - Ghandruk - Tolke - Dhampus - Phedi - Pokhara",
+        gpxFile: "routes/1. Ghandruk Trek Coordinates.gpx",
         itinerary: [
-            "Day 1: Drive Pokhara to Forest Camp (1,800m), trek to Forest Camp",
-            "Day 2: Forest Camp to Australian Base Camp (2,500m)",
-            "Day 3: Australian Base Camp to Mardi Himal Summit (4,500m)",
-            "Day 4: Mardi Himal to Forest Camp via scenic route",
-            "Day 5: Forest Camp to Pokhara"
+            "Day 1: Drive from Kathmandu to Naudanda via Pokhara.",
+            "Day 2: Drive from Naudanda to Nayapul takes half hours then trek to Ghandruk.",
+            "Day 3: Trekking from Ghandruk to Tolke via Landruk.",
+            "Day 4: Tolke to Dhampus.",
+            "Day 5: Dhampus to Phedi 2 hours walk and drive back to Kathmandu"
         ],
         permits: [
             "No special permits required"
