@@ -25,6 +25,71 @@
         .destination-card:hover {
             transform: translateY(-10px);
         }
+
+        .global-search-input {
+            width: 200px;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            transition: border-color 0.2s ease;
+        }
+
+        .global-search-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .global-suggestions-list {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #d1d5db;
+            border-top: none;
+            border-radius: 0 0 6px 6px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .global-suggestion-item {
+            padding: 0.5rem 0.75rem;
+            cursor: pointer;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .global-suggestion-item:last-child {
+            border-bottom: none;
+        }
+
+        .global-suggestion-item:hover,
+        .global-suggestion-item.active {
+            background-color: #eff6ff;
+            color: #1d4ed8;
+        }
+
+        .global-no-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #d1d5db;
+            border-top: none;
+            border-radius: 0 0 6px 6px;
+            padding: 0.5rem 0.75rem;
+            font-size: 0.85rem;
+            color: #dc2626;
+            z-index: 1000;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
     </style></head>
 <body class="bg-gray-100 font-sans">
     <!-- Navigation -->
@@ -46,6 +111,11 @@
                     </div>
                 </div>
                 <div class="hidden md:flex items-center space-x-3">
+                    <div class="relative">
+                        <input type="text" id="global-search" placeholder="Search destinations..." class="global-search-input" autocomplete="off">
+                        <ul id="global-suggestions" class="global-suggestions-list" role="listbox" aria-label="Destination suggestions"></ul>
+                        <p id="global-no-results" class="global-no-results" hidden>Destination not listed.</p>
+                    </div>
                     <a href="signup.html" class="py-2 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition duration-300">Sign Up</a>
                 </div>
                 <div class="md:hidden flex items-center">
@@ -162,6 +232,79 @@
                 destinationsContainer.appendChild(card);
             });
         });
+    </script>
+    <script>
+        (function() {
+            const searchInput = document.getElementById('global-search');
+            const suggestionsList = document.getElementById('global-suggestions');
+            const noResults = document.getElementById('global-no-results');
+
+            const destinationList = (window.destinations || []).map(d => ({
+                id: d.id,
+                name: d.name
+            })).filter(d => d.name && d.name.length);
+
+            function clearSuggestions() {
+                suggestionsList.innerHTML = '';
+                noResults.hidden = true;
+            }
+
+            function updateSuggestions(query) {
+                const normalized = query.trim().toLowerCase();
+                clearSuggestions();
+                if (!normalized) return;
+
+                const matches = destinationList.filter(d => d.name.toLowerCase().includes(normalized));
+
+                if (!matches.length) {
+                    noResults.hidden = false;
+                    return;
+                }
+
+                matches.slice(0, 6).forEach(dest => {
+                    const li = document.createElement('li');
+                    li.className = 'global-suggestion-item';
+                    li.textContent = dest.name;
+                    li.addEventListener('click', () => {
+                        window.location.href = `details.html?id=${dest.id}`;
+                    });
+                    suggestionsList.appendChild(li);
+                });
+            }
+
+            searchInput.addEventListener('input', e => updateSuggestions(e.target.value));
+
+            searchInput.addEventListener('keydown', e => {
+                const active = suggestionsList.querySelector('.global-suggestion-item.active');
+                const items = Array.from(suggestionsList.querySelectorAll('.global-suggestion-item'));
+                if (!items.length) return;
+
+                if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    let index = items.indexOf(active);
+                    if (e.key === 'ArrowDown') index = index === -1 ? 0 : (index + 1) % items.length;
+                    if (e.key === 'ArrowUp') index = index === -1 ? items.length - 1 : (index - 1 + items.length) % items.length;
+                    items.forEach(i => i.classList.remove('active'));
+                    items[index].classList.add('active');
+                    items[index].scrollIntoView({ block: 'nearest' });
+                }
+
+                if (e.key === 'Enter' && active) {
+                    e.preventDefault();
+                    window.location.href = `details.html?id=${destinationList.find(d => d.name === active.textContent)?.id}`;
+                }
+
+                if (e.key === 'Escape') {
+                    clearSuggestions();
+                }
+            });
+
+            document.addEventListener('click', e => {
+                if (!e.target.closest('#global-search')) {
+                    clearSuggestions();
+                }
+            });
+        })();
     </script>
 </body>
 </html>
