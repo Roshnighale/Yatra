@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wishlist - Yatra</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="css/chatbot.css">
+    <style>
+        .global-search-input {
+            width: 200px;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            transition: border-color 0.2s ease;
+        }
+        .global-search-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        .global-suggestions-list {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #d1d5db;
+            border-top: none;
+            border-radius: 0 0 6px 6px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .global-suggestion-item {
+            padding: 0.5rem 0.75rem;
+            cursor: pointer;
+            border-bottom: 1px solid #f3f4f6;
+        }
+        .global-suggestion-item:last-child {
+            border-bottom: none;
+        }
+        .global-suggestion-item:hover,
+        .global-suggestion-item.active {
+            background-color: #eff6ff;
+            color: #1d4ed8;
+        }
+        .global-no-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #d1d5db;
+            border-top: none;
+            border-radius: 0 0 6px 6px;
+            padding: 0.5rem 0.75rem;
+            font-size: 0.85rem;
+            color: #dc2626;
+            z-index: 1000;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+    <nav class="bg-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between">
+                <div class="flex space-x-7">
+                    <div><a href="index.html" class="flex items-center py-4"><span class="text-blue-600 text-xl font-bold">Yatra</span></a></div>
+                    <div class="hidden md:flex items-center space-x-1">
+                        <a href="index.html" class="py-4 px-2 text-gray-500 font-semibold hover:text-blue-600 transition duration-300">Home</a>
+                        <a href="destinations.html" class="py-4 px-2 text-gray-500 font-semibold hover:text-blue-600 transition duration-300">Destinations</a>
+                        <a href="experiences.html" class="py-4 px-2 text-gray-500 font-semibold hover:text-blue-600 transition duration-300">Experiences</a>
+                        <a href="contact.html" class="py-4 px-2 text-gray-500 font-semibold hover:text-blue-600 transition duration-300">Contact</a>
+                        <a href="wishlist.html" class="py-4 px-2 text-blue-600 border-b-4 border-blue-600 font-semibold">❤️ Wishlist</a>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-3">
+                    <div class="relative">
+                        <input type="text" id="global-search" placeholder="Search destinations..." class="global-search-input" autocomplete="off">
+                        <ul id="global-suggestions" class="global-suggestions-list" role="listbox" aria-label="Destination suggestions"></ul>
+                        <p id="global-no-results" class="global-no-results" hidden>Destination not listed.</p>
+                    </div>
+                    <a href="signup.html" class="py-2 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition duration-300">Sign Up</a>
+                </div>
+                <div class="md:hidden flex items-center">
+                    <button class="outline-none mobile-menu-button"><i class="fas fa-bars text-gray-500 text-xl"></i></button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h1 class="text-3xl md:text-5xl font-bold text-gray-800">My Wishlist</h1>
+                <p class="mt-3 text-gray-600">Saved treks are kept here across pages until you remove them.</p>
+            </div>
+            <div id="wishlist-container"></div>
+        </div>
+    </section>
+
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <p class="text-center text-gray-400">&copy; 2025 Yatra. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="js/destinations.js"></script>
+    <script src="js/wishlist.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/chatbot.js"></script>
+    <script>
+        (function() {
+            const searchInput = document.getElementById('global-search');
+            const suggestionsList = document.getElementById('global-suggestions');
+            const noResults = document.getElementById('global-no-results');
+
+            const destinationList = (window.destinations || []).map(d => ({
+                id: d.id,
+                name: d.name
+            })).filter(d => d.name && d.name.length);
+
+            function clearSuggestions() {
+                suggestionsList.innerHTML = '';
+                noResults.hidden = true;
+            }
+
+            function updateSuggestions(query) {
+                const normalized = query.trim().toLowerCase();
+                clearSuggestions();
+                if (!normalized) return;
+
+                const matches = destinationList.filter(d => d.name.toLowerCase().includes(normalized));
+
+                if (!matches.length) {
+                    noResults.hidden = false;
+                    return;
+                }
+
+                matches.slice(0, 6).forEach(dest => {
+                    const li = document.createElement('li');
+                    li.className = 'global-suggestion-item';
+                    li.textContent = dest.name;
+                    li.addEventListener('click', () => {
+                        window.location.href = `details.html?id=${dest.id}`;
+                    });
+                    suggestionsList.appendChild(li);
+                });
+            }
+
+            searchInput.addEventListener('input', e => updateSuggestions(e.target.value));
+
+            searchInput.addEventListener('keydown', e => {
+                const active = suggestionsList.querySelector('.global-suggestion-item.active');
+                const items = Array.from(suggestionsList.querySelectorAll('.global-suggestion-item'));
+                if (!items.length) return;
+
+                if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    let index = items.indexOf(active);
+                    if (e.key === 'ArrowDown') index = index === -1 ? 0 : (index + 1) % items.length;
+                    if (e.key === 'ArrowUp') index = index === -1 ? items.length - 1 : (index - 1 + items.length) % items.length;
+                    items.forEach(i => i.classList.remove('active'));
+                    items[index].classList.add('active');
+                    items[index].scrollIntoView({ block: 'nearest' });
+                }
+
+                if (e.key === 'Enter' && active) {
+                    e.preventDefault();
+                    window.location.href = `details.html?id=${destinationList.find(d => d.name === active.textContent)?.id}`;
+                }
+
+                if (e.key === 'Escape') {
+                    clearSuggestions();
+                }
+            });
+
+            document.addEventListener('click', e => {
+                if (!e.target.closest('#global-search')) {
+                    clearSuggestions();
+                }
+            });
+        })();
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderWishlistList('wishlist-container');
+        });
+
+        // Update wishlist when localStorage changes from another tab/window
+        window.addEventListener('storage', (event) => {
+            if (event.key === 'yatra_wishlist') {
+                renderWishlistList('wishlist-container');
+            }
+        });
+    </script>
+</body>
+</html>

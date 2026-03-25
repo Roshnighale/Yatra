@@ -5,6 +5,7 @@ const trekDetails = {
         coordinates: { lat: 27.804828, lng: 86.710347, zoom: 10, name: 'Everest Base Camp Trek' },
         overview: "The iconic trek to the base of the world's highest mountain, offering breathtaking mountain scenery and cultural encounters with Sherpa communities.",
         fullDescription: "This trek takes you from the bustling capital of Kathmandu to remote Sherpa villages, passing through Sagarmatha National Park, stunning glaciers, and high-altitude viewpoints. It is ideal for experienced trekkers seeking a challenging high-altitude adventure with unique cultural insights.",
+        gpxFile: "routes/2. Everest Base Camp Trek Coordinates.gpx",
         keyInfo: {
             duration: "14 days",
             difficulty: "Advanced",
@@ -674,7 +675,7 @@ const trekDetails = {
             }
         },
         route: "Pokhara - Forest Camp - Australian Base Camp - Mardi Himal Summit - Pokhara",
-        gpxFile: "routes/route.gpx",
+        gpxFile: "routes/1. Mardi Himal Trek Coordinates.gpx",
         itinerary: [
             "Day 1: Drive Pokhara to Forest Camp (1,800m), trek to Forest Camp",
             "Day 2: Forest Camp to Australian Base Camp (2,500m)",
@@ -702,6 +703,7 @@ const trekDetails = {
         title: "Everest High Passes Trek",
         coordinates: { lat: 27.9881, lng: 86.925, zoom: 10, name: 'Everest High Passes Trek' },
         overview: "An advanced and challenging variant of the Everest Base Camp route, crossing multiple high passes including Cho La and Chola Pass with exceptional mountain vistas and fewer crowds.",
+        gpxFile: "routes/3. Everest High Passes Trek Coordinatesgpx.gpx",
         keyInfo: {
             duration: "18-20 days",
             difficulty: "Advanced",

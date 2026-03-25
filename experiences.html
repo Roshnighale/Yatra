@@ -109,6 +109,7 @@
                         <a href="experiences.html" class="py-4 px-2 text-blue-600 border-b-4 border-blue-600 font-semibold">Experiences</a>
                         
                         <a href="contact.html" class="py-4 px-2 text-gray-500 font-semibold hover:text-blue-600 transition duration-300">Contact</a>
+                        <a href="wishlist.html" class="py-4 px-2 text-gray-500 font-semibold hover:text-blue-600 transition duration-300">❤️ Wishlist</a>
                     </div>
                 </div>
                 <div class="hidden md:flex items-center space-x-3">
@@ -157,8 +158,11 @@
                             <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded">High altitude</span>
                             <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded">Adventure</span>
                         </div>
-                        <div class="mt-4">
+                        <div class="mt-4 flex justify-between items-center">
                             <a href="details.html?id=3" class="inline-block bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-md transition duration-300">Learn More</a>
+                            <button class="experience-wishlist-btn text-gray-500 hover:text-red-600 font-semibold" data-id="3" data-name="Everest Base Camp Trek" data-image="https://explorerspassage.com/wp-content/uploads/2021/12/everest-base-camp-trek-1-scaled-1.jpg" data-description="Iconic high-altitude trek to the base of Mount Everest with Sherpa culture and Himalayan vistas.">
+                                <i class="far fa-heart"></i> Save
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -176,8 +180,11 @@
                             <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded">Scenic</span>
                             <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded">Cultural</span>
                         </div>
-                        <div class="mt-4">
+                        <div class="mt-4 flex justify-between items-center">
                             <a href="details.html?id=4" class="inline-block bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-md transition duration-300">Learn More</a>
+                            <button class="experience-wishlist-btn text-gray-500 hover:text-red-600 font-semibold" data-id="4" data-name="Annapurna Circuit Trek" data-image="https://www.mountainkingdoms.com/u/holidays/everest-base-camp-trek/_1200x630_crop_center-center_82_none/everest-base-camp-trek-everest-lhotse-basecamp-cresswell-turner-1000x667.jpg?mtime=1753697473" data-description="Classic route around Annapurna with scenic diversity and culture.">
+                                <i class="far fa-heart"></i> Save
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -195,8 +202,11 @@
                             <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded">Nature</span>
                             <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded">Moderate</span>
                         </div>
-                        <div class="mt-4">
+                        <div class="mt-4 flex justify-between items-center">
                             <a href="details.html?id=10" class="inline-block bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-md transition duration-300">Learn More</a>
+                            <button class="experience-wishlist-btn text-gray-500 hover:text-red-600 font-semibold" data-id="10" data-name="Langtang Valley Trek" data-image="https://www.magicalsummits.com/wp-content/uploads/2023/02/Langtang-Valley-Trek-1.jpg" data-description="Less-crowded trek near Kathmandu with lush forests and Tamang culture.">
+                                <i class="far fa-heart"></i> Save
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -214,8 +224,11 @@
                             <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded">Wilderness</span>
                             <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded">Tranquil</span>
                         </div>
-                        <div class="mt-4">
+                        <div class="mt-4 flex justify-between items-center">
                             <a href="details.html?id=11" class="inline-block bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-md transition duration-300">Learn More</a>
+                            <button class="experience-wishlist-btn text-gray-500 hover:text-red-600 font-semibold" data-id="11" data-name="Rara Lake Trek" data-image="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQHBs62GPUVcgMSLa4mSH7kiXD7BEWGkmQ8GA&s" data-description="Remote alpine trek to Nepal's largest lake with pristine wilderness.">
+                                <i class="far fa-heart"></i> Save
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -304,6 +317,7 @@
     </footer>
 
     <script src="js/destinations.js"></script>
+    <script src="js/wishlist.js"></script>
     <script src="js/app.js"></script>
     <script src="js/chatbot.js"></script>
     <script>
@@ -378,6 +392,26 @@
                 }
             });
         })();
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.experience-wishlist-btn').forEach(button => {
+                const id = Number(button.dataset.id);
+                updateWishlistButton(button, id);
+
+                button.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    const target = event.currentTarget;
+                    const item = {
+                        id: Number(target.dataset.id),
+                        name: target.dataset.name,
+                        description: target.dataset.description,
+                        image: target.dataset.image
+                    };
+                    const added = toggleWishlist(item);
+                    updateWishlistButton(button, id);
+                });
+            });
+        });
     </script>
 </body>
 </html>

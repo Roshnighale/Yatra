@@ -54,7 +54,7 @@ var destinations = [
     {
         id: 5,
         name: "Upper Dolpo Trek",
-        description: "Remote Tibetan-influenced region featuring pristine wilderness, sacred lakes, ancient monasteries, and traditional Buddhist culture in one of Nepal's most isolated areas.",
+        description: "The Upper Dolpo Trek is a remote adventure through rugged landscapes and ancient Tibetan culture, ideal for experienced trekkers seeking an off-the-beaten-path experience.",
         image: "https://nht-api.nepalhikingteam.com/media/attachments/uppper-dolpo-0.jpg",
         fitness: ["adventurous", "cultural", "spiritual"],
         season: ["spring", "fall"],
@@ -106,7 +106,7 @@ var destinations = [
     {
         id: 9,
         name: "Pikey Peak Trek",
-        description: "Well-preserved medieval city with traditional Newari architecture, pottery squares, and religious festivals.",
+        description: "The Pikey Peak Trek is a short and scenic trek known for stunning sunrise views over Everest and surrounding Himalayan peaks, combined with rich Sherpa culture and peaceful trails.",
         image: "https://nht-api.nepalhikingteam.com/media/attachments/trekking-winter-pikey-1.jpg",
         fitness: ["cultural", "social"],
         season: ["spring", "fall", "winter"],
@@ -277,7 +277,7 @@ var destinations = [
     {
         id: 22,
         name: "Dolpo Region Trek",
-        description: "Ancient Tibetan region with dramatic landscapes, ancient monasteries, and one of the last remaining nomadic cultures in Nepal.",
+        description: "The Dolpa Region Trek is a remote adventure through wild landscapes, ancient Tibetan culture, and untouched Himalayan beauty, ideal for those seeking solitude and exploration.",
         image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRRs-IXHmwtaFmvXVVOgLu9b_2IOrioffRvbw&s",
         fitness: ["adventurous", "cultural", "spiritual"],
         season: ["spring", "fall"],

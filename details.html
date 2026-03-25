@@ -165,6 +165,181 @@
             z-index: 1000;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         }
+
+        /* ========================================
+           Gallery Styles
+           ======================================== */
+        #gallery-section {
+            margin-top: 2rem;
+        }
+
+        #gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .gallery-item {
+            position: relative;
+            overflow: hidden;
+            border-radius: 8px;
+            aspect-ratio: 1;
+            background: #f0f0f0;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .gallery-item-content {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .gallery-item-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.6), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            display: flex;
+            align-items: flex-end;
+            padding: 1rem;
+        }
+
+        .gallery-item:hover .gallery-item-overlay {
+            opacity: 1;
+        }
+
+        .gallery-item-info {
+            color: white;
+            width: 100%;
+        }
+
+        .gallery-date {
+            margin: 0;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        /* ========================================
+           Modal Styles
+           ======================================== */
+        #preview-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 1rem;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: #1f2937;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #6b7280;
+            transition: color 0.2s ease;
+        }
+
+        .modal-close:hover {
+            color: #1f2937;
+        }
+
+        #preview-content {
+            margin: 1.5rem 0;
+            text-align: center;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .modal-btn-cancel {
+            background: #f3f4f6;
+            color: #374151;
+            flex: 0.5;
+        }
+
+        .modal-btn-cancel:hover {
+            background: #e5e7eb;
+        }
+
+        .modal-btn-upload {
+            background: #10b981;
+            color: white;
+        }
+
+        .modal-btn-upload:hover:not(:disabled) {
+            background: #059669;
+        }
+
+        .modal-btn-upload:disabled {
+            background: #6b7280;
+            cursor: not-allowed;
+        }
+
+        @media print {
+            #gallery-section {
+                display: none !important;
+            }
+        }
     </style>
 </head>
 <body class="bg-gray-100 font-sans">
@@ -184,6 +359,7 @@
                         <a href="experiences.html" class="py-4 px-2 text-gray-500 font-semibold hover:text-blue-600 transition duration-300">Experiences</a>
 
                         <a href="contact.html" class="py-4 px-2 text-gray-500 font-semibold hover:text-blue-600 transition duration-300">Contact</a>
+                        <a href="wishlist.html" class="py-4 px-2 text-gray-500 font-semibold hover:text-blue-600 transition duration-300">❤️ Wishlist</a>
                     </div>
                 </div>
                 <div class="hidden md:flex items-center space-x-3">
@@ -221,6 +397,15 @@
             <button onclick="downloadItinerary()" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-6 rounded-lg transition duration-300 flex items-center gap-2">
                 <i class="fas fa-download"></i> Download Itinerary
             </button>
+            <button id="detail-wishlist-btn" class="bg-white border border-gray-300 hover:bg-red-100 text-gray-700 hover:text-red-600 font-semibold py-2 px-5 rounded-lg transition duration-300 flex items-center gap-2">
+                <i class="far fa-heart"></i> Save to Wishlist
+            </button>
+            <!-- Upload Photo/Video Button -->
+            <button onclick="document.getElementById('file-input').click()" class="bg-orange-500 hover:bg-orange-600 text-white font-semibold py-2 px-6 rounded-lg transition duration-300 flex items-center gap-2">
+                <i class="fas fa-camera"></i> Upload 📸
+            </button>
+            <!-- Hidden file input for upload -->
+            <input type="file" id="file-input" style="display: none;" accept="image/*,video/*" onchange="handleFileSelect(event)">
         </div>
 
         <!-- Overview Section -->
@@ -228,6 +413,17 @@
             <div class="detail-card">
                 <h2 class="text-2xl font-bold text-gray-800 mb-4">Overview</h2>
                 <p id="overview-text" class="text-gray-600 leading-relaxed"></p>
+            </div>
+        </section>
+
+        <!-- Gallery Section -->
+        <section class="detail-section" id="gallery-section">
+            <div class="detail-card">
+                <h2 class="text-2xl font-bold text-gray-800 mb-2">Community Gallery</h2>
+                <p class="text-sm text-gray-500 mb-4">Photos and videos uploaded by trekkers</p>
+                <div id="gallery-grid">
+                    <!-- Gallery items will be loaded here by firebase-upload.js -->
+                </div>
             </div>
         </section>
 
@@ -356,6 +552,23 @@
         </section>
     </main>
 
+    <!-- Preview Modal for Photo/Video Upload -->
+    <div id="preview-modal" class="no-print">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Preview Your Upload</h3>
+                <button class="modal-close" onclick="cancelUpload()">✕</button>
+            </div>
+            <div id="preview-content">
+                <!-- Preview image/video will be shown here -->
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn modal-btn-cancel" onclick="cancelUpload()">Cancel</button>
+                <button id="confirm-upload-btn" class="modal-btn modal-btn-upload" onclick="uploadFile()">Upload File</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Footer -->
     <footer class="bg-gray-800 text-white py-12 no-print">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -398,7 +611,9 @@
         </div>
     </footer>
 
+    <script src="js/wishlist.js"></script>
     <script src="js/trek-details.js"></script>
+    <script src="js/firebase-upload.js"></script>
     <script>
         let trekMap;
         let routeLayer;
@@ -611,6 +826,12 @@
                 return;
             }
 
+            // Set current destination for Firebase uploads
+            setCurrentDestination(parseInt(trekId));
+
+            // Load gallery for this destination
+            loadGallery();
+
             // Initialize map with trek location
             setTimeout(() => initializeMap(trekData), 100);
 
@@ -749,6 +970,30 @@
                 listItem.textContent = item;
                 packingList.appendChild(listItem);
             });
+
+            // Wishlist button for details page
+            const detailWishlistBtn = document.getElementById('detail-wishlist-btn');
+            if (detailWishlistBtn) {
+                const destinationData = (window.destinations || []).find(d => Number(d.id) === Number(trekId)) || {};
+                const itemToSave = {
+                    id: Number(trekId),
+                    name: trekData.title || trekData.name || destinationData.name || 'Trek',
+                    description: trekData.fullDescription || trekData.overview || destinationData.description || '',
+                    image: destinationData.image || ''
+                };
+
+                updateWishlistButton(detailWishlistBtn, itemToSave.id);
+
+                detailWishlistBtn.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    if (!isInWishlist(itemToSave.id)) {
+                        addToWishlist(itemToSave);
+                    } else {
+                        removeFromWishlist(itemToSave.id);
+                    }
+                    updateWishlistButton(detailWishlistBtn, itemToSave.id);
+                });
+            }
         });
 
         // Download itinerary as text file

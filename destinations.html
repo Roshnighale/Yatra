@@ -108,6 +108,7 @@
                         <a href="experiences.html" class="py-4 px-2 text-gray-500 font-semibold hover:text-blue-600 transition duration-300">Experiences</a>
                         
                         <a href="contact.html" class="py-4 px-2 text-gray-500 font-semibold hover:text-blue-600 transition duration-300">Contact</a>
+                        <a href="wishlist.html" class="py-4 px-2 text-gray-500 font-semibold hover:text-blue-600 transition duration-300">❤️ Wishlist</a>
                     </div>
                 </div>
                 <div class="hidden md:flex items-center space-x-3">
@@ -192,6 +193,7 @@
     </footer>
 
     <script src="js/destinations.js"></script>
+    <script src="js/wishlist.js"></script>
     <script src="js/trek-details.js"></script>
     <script src="js/chatbot.js"></script>
     <script>
@@ -220,16 +222,37 @@
                                 </span>
                             `).join('')}
                         </div>
-                        ${hasDetails ? `
-                        <div class="mt-4">
+                        <div class="flex justify-between items-center">
+                            ${hasDetails ? `
                             <a href="details.html?id=${destination.id}" class="inline-block bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-md transition duration-300">
                                 View Details
-                            </a>
-                        </div>` : ''}
+                            </a>` : `<span class="text-sm text-gray-500">Details unavailable</span>`}
+                            <button class="wishlist-card-btn flex items-center gap-2 text-gray-500 hover:text-red-600 font-semibold" data-id="${destination.id}" data-name="${destination.name}" data-image="${destination.image}" data-description="${destination.description}">
+                                <i class="far fa-heart"></i> Save
+                            </button>
+                        </div>
                     </div>
                 `;
                 
                 destinationsContainer.appendChild(card);
+
+                const wishlistButton = card.querySelector('.wishlist-card-btn');
+                if (wishlistButton) {
+                    const id = wishlistButton.getAttribute('data-id');
+                    updateWishlistButton(wishlistButton, id);
+                    wishlistButton.addEventListener('click', (event) => {
+                        event.preventDefault();
+                        const target = event.currentTarget;
+                        const item = {
+                            id: Number(target.dataset.id),
+                            name: target.dataset.name,
+                            description: target.dataset.description,
+                            image: target.dataset.image
+                        };
+                        toggleWishlist(item);
+                        updateWishlistButton(wishlistButton, id);
+                    });
+                }
             });
         });
     </script>
