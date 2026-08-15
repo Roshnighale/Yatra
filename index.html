@@ -8,6 +8,43 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="stylesheet" href="css/chatbot.css">
     <style>
+        :root{
+            --mountain-primary:#1e3a8a;
+            --mountain-primary-dark:#142a63;
+            --mountain-accent:#38bdf8;
+            --glacier-100:#e6f3fb;
+            --stone:#0f172a;
+        }
+        /* Himalayan palette overrides for key Tailwind utilities */
+        .bg-blue-600{background-color:var(--mountain-primary) !important;}
+        .hover\:bg-blue-700:hover{background-color:var(--mountain-primary-dark) !important;}
+        .text-blue-600{color:var(--mountain-accent) !important;}
+        .border-blue-600{border-color:var(--mountain-accent) !important;}
+        .bg-blue-100{background-color:var(--glacier-100) !important;}
+        .text-gray-800{color:var(--stone) !important;}
+        nav {
+            background-image: linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)),
+                url('https://images.unsplash.com/photo-1605636313673-38cafb0ed090?q=80&w=1500&auto=format&fit=crop');
+            background-size: cover !important;
+            background-position: center !important;
+            background-repeat: no-repeat !important;
+            background-color: transparent !important;
+            color: #fff !important;
+        }
+        nav a, nav span, nav i, nav .fas, nav .fab {
+            color: #fff !important;
+        }
+        nav a.border-b-4 {
+            border-color: rgba(255,255,255,0.9) !important;
+        }
+        nav a:hover {
+            color: #fff !important;
+            filter: brightness(1.1);
+        }
+        nav .fa-bars {
+            color: #fff !important;
+        }
+
         .hero-section {
             background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), 
                 url('https://public.youware.com/users-website-assets/prod/1e6b8fef-19d2-424c-ac94-d8f2e7904a8e/8de5cfbab62048a39275e86d76b98c67.jpg');
@@ -36,8 +73,8 @@
 
         .global-search-input:focus {
             outline: none;
-            border-color: #3b82f6;
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+            border-color: var(--mountain-accent);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
         }
 
         .global-suggestions-list {
@@ -93,15 +130,19 @@
 </head>
 <body class="bg-gray-100 font-sans">
     <!-- Navigation -->
-    <nav class="bg-white shadow-lg">
+        <nav class="bg-white shadow-lg">
         <div class="max-w-7xl mx-auto px-4">
             <div class="flex justify-between">
                 <div class="flex space-x-7">
                     <div>
-                        <a href="index.html" class="flex items-center py-4">
-                            <span class="text-blue-600 text-xl font-bold">YATRA</span>
-                        </a>
-                    </div>
+    <a href="index.html" class="flex items-center gap-3 py-3">
+        <!-- Logo Image -->
+        <img src="image/logo.svg" alt="Yatra Logo" class="h-10 w-auto object-contain">
+
+        <!-- Brand Name -->
+        <span class="text-blue-600 text-xl font-bold tracking-wide">YATRA</span>
+    </a>
+</div>
                     <div class="hidden md:flex items-center space-x-1">
                         <a href="index.html" class="py-4 px-2 text-blue-600 border-b-4 border-blue-600 font-semibold">Home</a>
                         <a href="destinations.html" class="py-4 px-2 text-gray-500 font-semibold hover:text-blue-600 transition duration-300">Destinations</a>
@@ -247,6 +288,17 @@
             </div>
         </div>
     </section>
+    <!-- Download PDF Action (visible) -->
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+        <div class="flex justify-end" id="download-actions">
+            <button id="download-pdf-btn" type="button" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-md transition duration-300">
+                Download PDF
+            </button>
+            <button id="download-img-btn" type="button" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-md transition duration-300 ml-2">
+                Download Image
+            </button>
+        </div>
+    </div>
 
     <!-- Recommendations Section -->
     <section id="recommendations" class="py-16 bg-white hidden">
@@ -438,6 +490,8 @@
         </div>
     </footer>
 
+    <!-- html2pdf library -->
+    <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js" defer></script>
     <script src="js/destinations.js"></script>
     <script src="js/app.js"></script>
     <script src="js/chatbot.js"></script>
@@ -568,6 +622,50 @@
                 }
             });
         })();
+    </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var btn = document.getElementById('download-pdf-btn');
+            if (!btn) return;
+            btn.addEventListener('click', function () {
+                var recSection = document.getElementById('recommendations');
+                var target = (recSection && !recSection.classList.contains('hidden')) ? recSection :
+                    document.getElementById('preference-form') || document.body;
+                var opt = {
+                    margin: 10,
+                    filename: 'yatra-plan.pdf',
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+                    jsPDF: { unit: 'pt', format: 'a4', orientation: 'portrait' },
+                    pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+                };
+                if (window.html2pdf) {
+                    window.html2pdf().set(opt).from(target).save();
+                } else {
+                    console.error('html2pdf not loaded');
+                }
+            });
+            var imgBtn = document.getElementById('download-img-btn');
+            if (imgBtn && window.html2canvas) {
+                imgBtn.addEventListener('click', function () {
+                    var recSection = document.getElementById('recommendations');
+                    var target = (recSection && !recSection.classList.contains('hidden')) ? recSection :
+                        document.getElementById('preference-form') || document.body;
+                    var options = { scale: 2, useCORS: true, scrollY: 0, backgroundColor: '#ffffff' };
+                    window.html2canvas(target, options).then(function (canvas) {
+                        canvas.toBlob(function (blob) {
+                            var a = document.createElement('a');
+                            a.href = URL.createObjectURL(blob);
+                            a.download = 'yatra-plan.png';
+                            document.body.appendChild(a);
+                            a.click();
+                            URL.revokeObjectURL(a.href);
+                            a.remove();
+                        }, 'image/png', 0.98);
+                    });
+                });
+            }
+        });
     </script>
 </body>
 </html>

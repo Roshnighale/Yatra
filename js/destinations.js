@@ -4,7 +4,7 @@ var destinations = [
         id: 1,
         name: "Ghandruk Trek",
         description: "A scenic 3-5 day trek offering stunning Himalayan views with relatively short duration. Perfect for travelers with limited time, featuring rhododendron forests and Poon hill at 4,000m.",
-        image: "https://nht-api.nepalhikingteam.com/media/attachments/mardi-himal-trek-0.jpg",
+        image: "https://media.app.wildernessexcursion.com/uploads/fullbanner/ghandruk-village-trek.webp",
         fitness: ["adventurous", "relaxed"],
         season: ["spring", "fall"],
         climate: ["cool", "mild"],
